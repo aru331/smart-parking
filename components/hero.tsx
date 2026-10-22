@@ -2,8 +2,8 @@ import Image from 'next/image'
 import { MapPin, Clock, ShieldCheck } from 'lucide-react'
 
 const stats = [
-  { value: '120+', label: 'автотұрақ' },
-  { value: '8 500', label: 'орын' },
+  { value: '25+', label: 'автотұрақ' },
+  { value: '1 800', label: 'орын' },
   { value: '30 сек', label: 'брондау уақыты' },
 ]
 
@@ -14,13 +14,13 @@ export function Hero() {
         <div>
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1 text-xs text-primary-foreground/80">
             <span className="size-2 rounded-full bg-success" aria-hidden="true" />
-            Қазір 1 248 бос орын бар
+            Ақтауда қазір 312 бос орын бар
           </p>
           <h1 className="text-balance font-display text-3xl font-bold leading-tight md:text-5xl">
             Көлігіңізге орын — <span className="text-accent">30 секундта</span>
           </h1>
           <p className="mt-5 max-w-lg text-pretty leading-relaxed text-primary-foreground/75">
-            Алматы, Астана және Шымкенттегі автотұрақтарды нақты уақытта көріп, алдын ала брондаңыз.
+            Ақтау қаласындағы автотұрақтарды нақты уақытта көріп, алдын ала брондаңыз.
             Толық қазақша интерфейс, Kaspi арқылы төлем және ешқандай жасырын комиссия жоқ.
           </p>
 
@@ -64,7 +64,7 @@ export function Hero() {
           <div className="absolute -bottom-6 left-4 right-4 rounded-xl bg-card p-4 text-card-foreground shadow-xl md:left-auto md:right-6 md:w-72">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <MapPin className="size-4 text-accent" aria-hidden="true" />
-              Mega Park, Алматы
+              Aktau Mall, Ақтау
             </div>
             <div className="mt-3 flex items-center justify-between text-sm text-muted-foreground">
               <span className="flex items-center gap-1">
