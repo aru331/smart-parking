@@ -7,9 +7,9 @@ import { cn } from '@/lib/utils'
 type Lot = { id: string; name: string; city: string; pricePerHour: number; occupied: string[] }
 
 const lots: Lot[] = [
-  { id: 'mega', name: 'Mega Park', city: 'Алматы', pricePerHour: 300, occupied: ['A2', 'A5', 'B1', 'B4', 'B7', 'C3', 'C6'] },
-  { id: 'khan', name: 'Хан Шатыр', city: 'Астана', pricePerHour: 250, occupied: ['A1', 'A3', 'A8', 'B2', 'B5', 'C1', 'C4', 'C7'] },
-  { id: 'shym', name: 'Shymkent Plaza', city: 'Шымкент', pricePerHour: 200, occupied: ['A4', 'B3', 'B6', 'C2', 'C8'] },
+  { id: 'mall', name: 'Aktau Mall', city: 'Ақтау', pricePerHour: 250, occupied: ['A2', 'A5', 'B1', 'B4', 'B7', 'C3', 'C6'] },
+  { id: 'embankment', name: 'Жағалау', city: 'Ақтау', pricePerHour: 200, occupied: ['A1', 'A3', 'A8', 'B2', 'B5', 'C1', 'C4', 'C7'] },
+  { id: 'airport', name: 'Әуежай', city: 'Ақтау', pricePerHour: 300, occupied: ['A4', 'B3', 'B6', 'C2', 'C8'] },
 ]
 
 const rows = ['A', 'B', 'C']
