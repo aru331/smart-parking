@@ -5,10 +5,11 @@ import { Advantages } from '@/components/advantages'
 import { Comparison } from '@/components/comparison'
 import { Pricing } from '@/components/pricing'
 import { Faq, SiteFooter } from '@/components/faq-footer'
+import { LanguageProvider } from '@/lib/i18n'
 
 export default function Page() {
   return (
-    <>
+    <LanguageProvider>
       <SiteHeader />
       <main>
         <Hero />
@@ -19,6 +20,6 @@ export default function Page() {
         <Faq />
       </main>
       <SiteFooter />
-    </>
+    </LanguageProvider>
   )
 }
