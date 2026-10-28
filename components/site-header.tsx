@@ -3,26 +3,48 @@
 import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { Logo } from '@/components/logo'
+import { languages, useLang } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
 
-const links = [
-  { href: '#booking', label: 'Тұрақтар' },
-  { href: '#advantages', label: 'Артықшылықтар' },
-  { href: '#compare', label: 'Салыстыру' },
-  { href: '#pricing', label: 'Бағалар' },
-  { href: '#faq', label: 'Сұрақтар' },
-]
+const hrefs = ['#booking', '#advantages', '#compare', '#pricing', '#faq']
+
+function LanguageSwitcher() {
+  const { lang, setLang, t } = useLang()
+  return (
+    <div role="group" aria-label={t.nav.language} className="flex rounded-md border border-white/20 p-0.5">
+      {languages.map((l) => (
+        <button
+          key={l.code}
+          type="button"
+          lang={l.code}
+          aria-label={l.name}
+          aria-pressed={lang === l.code}
+          onClick={() => setLang(l.code)}
+          className={cn(
+            'rounded px-2 py-1 text-xs font-semibold transition-colors',
+            lang === l.code ? 'bg-accent text-accent-foreground' : 'text-primary-foreground/75 hover:text-primary-foreground',
+          )}
+        >
+          {l.label}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
+  const { t } = useLang()
+  const links = hrefs.map((href, i) => ({ href, label: t.nav.links[i] }))
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-primary/95 text-primary-foreground backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        <a href="#" aria-label="Тұрақ.kz басты бет">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+        <a href="#" aria-label={t.nav.home}>
           <Logo />
         </a>
 
-        <nav aria-label="Негізгі мәзір" className="hidden items-center gap-7 md:flex">
+        <nav aria-label={t.nav.main} className="hidden items-center gap-6 lg:flex">
           {links.map((link) => (
             <a
               key={link.href}
@@ -34,29 +56,28 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
-          <span className="rounded-md border border-white/20 px-2 py-1 text-xs font-semibold">ҚАЗ</span>
+        <div className="flex items-center gap-3">
+          <LanguageSwitcher />
           <a
             href="#booking"
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90"
+            className="hidden rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 lg:block"
           >
-            Орын брондау
+            {t.nav.book}
           </a>
+          <button
+            type="button"
+            className="lg:hidden"
+            aria-label={open ? t.nav.close : t.nav.open}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="size-6" /> : <Menu className="size-6" />}
+          </button>
         </div>
-
-        <button
-          type="button"
-          className="md:hidden"
-          aria-label={open ? 'Мәзірді жабу' : 'Мәзірді ашу'}
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X className="size-6" /> : <Menu className="size-6" />}
-        </button>
       </div>
 
       {open && (
-        <nav aria-label="Мобильді мәзір" className="border-t border-white/10 px-4 pb-4 md:hidden">
+        <nav aria-label={t.nav.mobile} className="border-t border-white/10 px-4 pb-4 lg:hidden">
           {links.map((link) => (
             <a
               key={link.href}
@@ -72,7 +93,7 @@ export function SiteHeader() {
             onClick={() => setOpen(false)}
             className="mt-2 block rounded-lg bg-accent px-4 py-3 text-center font-semibold text-accent-foreground"
           >
-            Орын брондау
+            {t.nav.book}
           </a>
         </nav>
       )}

@@ -3,13 +3,15 @@
 import { useMemo, useState } from 'react'
 import { CheckCircle2, Zap, Accessibility } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useLang } from '@/lib/i18n'
 
-type Lot = { id: string; name: string; city: string; pricePerHour: number; occupied: string[] }
+type LotId = 'station' | 'embankment' | 'airport'
+type Lot = { id: LotId; pricePerHour: number; occupied: string[] }
 
 const lots: Lot[] = [
-  { id: 'mall', name: 'Aktau Mall', city: 'Ақтау', pricePerHour: 250, occupied: ['A2', 'A5', 'B1', 'B4', 'B7', 'C3', 'C6'] },
-  { id: 'embankment', name: 'Жағалау', city: 'Ақтау', pricePerHour: 200, occupied: ['A1', 'A3', 'A8', 'B2', 'B5', 'C1', 'C4', 'C7'] },
-  { id: 'airport', name: 'Әуежай', city: 'Ақтау', pricePerHour: 300, occupied: ['A4', 'B3', 'B6', 'C2', 'C8'] },
+  { id: 'station', pricePerHour: 250, occupied: ['A2', 'A5', 'B1', 'B4', 'B7', 'C3', 'C6'] },
+  { id: 'embankment', pricePerHour: 200, occupied: ['A1', 'A3', 'A8', 'B2', 'B5', 'C1', 'C4', 'C7'] },
+  { id: 'airport', pricePerHour: 300, occupied: ['A4', 'B3', 'B6', 'C2', 'C8'] },
 ]
 
 const rows = ['A', 'B', 'C']
@@ -18,12 +20,16 @@ const evSpots = ['A8', 'B8']
 const accessibleSpots = ['A1', 'B1']
 const durations = [1, 2, 3, 5, 8, 24]
 
+type Booking = { lotId: LotId; spot: string; hours: number; total: number }
+
 export function BookingSection() {
-  const [lotId, setLotId] = useState(lots[0].id)
+  const { t } = useLang()
+  const b = t.booking
+  const [lotId, setLotId] = useState<LotId>(lots[0].id)
   const [spot, setSpot] = useState<string | null>(null)
   const [hours, setHours] = useState(2)
   const [plate, setPlate] = useState('')
-  const [confirmed, setConfirmed] = useState<string | null>(null)
+  const [confirmed, setConfirmed] = useState<Booking | null>(null)
 
   const lot = lots.find((l) => l.id === lotId)!
   const total = useMemo(() => {
@@ -33,27 +39,26 @@ export function BookingSection() {
 
   const freeCount = rows.length * cols.length - lot.occupied.length
   const plateValid = /^[0-9]{3}\s?[A-ZА-Я]{2,3}\s?[0-9]{2}$/i.test(plate.trim())
+  const durationLabel = (d: number) => (d === 24 ? b.day : `${d} ${b.hours}`)
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!spot || !plateValid) return
-    setConfirmed(`${lot.name} · ${spot} · ${hours} сағ · ${total.toLocaleString('ru-RU')} ₸`)
+    setConfirmed({ lotId, spot, hours, total })
   }
 
   return (
     <section id="booking" className="scroll-mt-16 py-20">
       <div className="mx-auto max-w-6xl px-4">
         <div className="max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Нақты уақыт картасы</p>
-          <h2 className="mt-2 text-balance font-display text-2xl font-bold md:text-4xl">Орныңызды картадан таңдаңыз</h2>
-          <p className="mt-3 text-muted-foreground">
-            Басқа сайттардан айырмашылығы — біз нақты қай орын бос екенін көрсетеміз. Таңдаңыз, уақытты белгілеңіз, болды.
-          </p>
+          <p className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">{b.eyebrow}</p>
+          <h2 className="mt-2 text-balance font-display text-2xl font-bold md:text-4xl">{b.title}</h2>
+          <p className="mt-3 text-muted-foreground">{b.text}</p>
         </div>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
           <div className="rounded-2xl border bg-card p-5 md:p-6">
-            <div role="tablist" aria-label="Автотұрақты таңдау" className="flex flex-wrap gap-2">
+            <div role="tablist" aria-label={b.chooseLot} className="flex flex-wrap gap-2">
               {lots.map((l) => (
                 <button
                   key={l.id}
@@ -70,19 +75,21 @@ export function BookingSection() {
                     l.id === lotId ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-muted',
                   )}
                 >
-                  <span className="block font-semibold">{l.name}</span>
-                  <span className="text-xs opacity-70">{l.city} · {l.pricePerHour} ₸/сағ</span>
+                  <span className="block font-semibold">{b.lots[l.id]}</span>
+                  <span className="text-xs opacity-70">
+                    {b.city} · {l.pricePerHour} {b.perHour}
+                  </span>
                 </button>
               ))}
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-              <Legend className="bg-success/15 border-success/40" label="Бос" />
-              <Legend className="bg-muted border-border" label="Бос емес" />
-              <Legend className="bg-accent border-accent" label="Таңдалған" />
-              <span className="flex items-center gap-1"><Zap className="size-3.5" aria-hidden="true" /> Электр зарядтау</span>
-              <span className="flex items-center gap-1"><Accessibility className="size-3.5" aria-hidden="true" /> Мүгедектерге арналған</span>
-              <span className="ml-auto font-semibold text-success">{freeCount} бос орын</span>
+              <Legend className="bg-success/15 border-success/40" label={b.legendFree} />
+              <Legend className="bg-muted border-border" label={b.legendTaken} />
+              <Legend className="bg-accent border-accent" label={b.legendSelected} />
+              <span className="flex items-center gap-1"><Zap className="size-3.5" aria-hidden="true" /> {b.ev}</span>
+              <span className="flex items-center gap-1"><Accessibility className="size-3.5" aria-hidden="true" /> {b.accessible}</span>
+              <span className="ml-auto font-semibold text-success">{freeCount} {b.freeSpots}</span>
             </div>
 
             <div className="mt-5 overflow-x-auto rounded-xl bg-primary p-4">
@@ -101,7 +108,7 @@ export function BookingSection() {
                             type="button"
                             disabled={taken}
                             aria-pressed={selected}
-                            aria-label={`${id} орны${taken ? ', бос емес' : ', бос'}`}
+                            aria-label={b.spotLabel(id, taken)}
                             onClick={() => {
                               setSpot(id)
                               setConfirmed(null)
@@ -122,21 +129,21 @@ export function BookingSection() {
                     </div>
                   </div>
                 ))}
-                <p className="pt-1 text-center text-[10px] uppercase tracking-[0.3em] text-primary-foreground/40">Кіреберіс</p>
+                <p className="pt-1 text-center text-[10px] uppercase tracking-[0.3em] text-primary-foreground/40">{b.entrance}</p>
               </div>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col rounded-2xl border bg-card p-5 md:p-6">
-            <h3 className="font-display text-lg font-semibold">Брондау</h3>
+            <h3 className="font-display text-lg font-semibold">{b.form}</h3>
 
             <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between"><dt className="text-muted-foreground">Тұрақ</dt><dd className="font-medium">{lot.name}</dd></div>
-              <div className="flex justify-between"><dt className="text-muted-foreground">Орын</dt><dd className="font-medium">{spot ?? 'Таңдалмаған'}</dd></div>
+              <div className="flex justify-between"><dt className="text-muted-foreground">{b.lot}</dt><dd className="font-medium">{b.lots[lot.id]}</dd></div>
+              <div className="flex justify-between"><dt className="text-muted-foreground">{b.spot}</dt><dd className="font-medium">{spot ?? b.notSelected}</dd></div>
             </dl>
 
             <fieldset className="mt-5">
-              <legend className="text-sm font-medium">Ұзақтығы</legend>
+              <legend className="text-sm font-medium">{b.duration}</legend>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {durations.map((d) => (
                   <button
@@ -149,13 +156,13 @@ export function BookingSection() {
                       hours === d ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-muted',
                     )}
                   >
-                    {d === 24 ? '1 күн' : `${d} сағ`}
+                    {durationLabel(d)}
                   </button>
                 ))}
               </div>
             </fieldset>
 
-            <label htmlFor="plate" className="mt-5 text-sm font-medium">Көлік нөмірі</label>
+            <label htmlFor="plate" className="mt-5 text-sm font-medium">{b.plate}</label>
             <input
               id="plate"
               value={plate}
@@ -165,13 +172,12 @@ export function BookingSection() {
               aria-invalid={plate.length > 0 && !plateValid}
               className="mt-2 rounded-lg border bg-background px-3 py-2.5 font-mono tracking-wider outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
             />
-            {plate.length > 0 && !plateValid && (
-              <p className="mt-1 text-xs text-destructive">Пішімі: 123 ABC 02</p>
-            )}
+            {plate.length > 0 && !plateValid && <p className="mt-1 text-xs text-destructive">{b.format}</p>}
 
             <div className="mt-6 flex items-end justify-between border-t pt-4">
               <span className="text-sm text-muted-foreground">
-                Барлығы{hours >= 24 && <span className="ml-1 rounded bg-success/15 px-1.5 py-0.5 text-xs text-success">-40%</span>}
+                {b.total}
+                {hours >= 24 && <span className="ml-1 rounded bg-success/15 px-1.5 py-0.5 text-xs text-success">-40%</span>}
               </span>
               <span className="font-display text-2xl font-bold">{total.toLocaleString('ru-RU')} ₸</span>
             </div>
@@ -181,17 +187,19 @@ export function BookingSection() {
               disabled={!spot || !plateValid}
               className="mt-4 rounded-lg bg-accent py-3 font-semibold text-accent-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Kaspi арқылы төлеу
+              {b.pay}
             </button>
-            <p className="mt-2 text-center text-xs text-muted-foreground">15 минут ішінде тегін бас тарту</p>
+            <p className="mt-2 text-center text-xs text-muted-foreground">{b.cancel}</p>
 
             <div aria-live="polite">
               {confirmed && (
                 <div className="mt-4 flex gap-2 rounded-lg border border-success/40 bg-success/10 p-3 text-sm">
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
                   <div>
-                    <p className="font-semibold">Орын брондалды!</p>
-                    <p className="text-muted-foreground">{confirmed}</p>
+                    <p className="font-semibold">{b.success}</p>
+                    <p className="text-muted-foreground">
+                      {b.lots[confirmed.lotId]} · {confirmed.spot} · {durationLabel(confirmed.hours)} · {confirmed.total.toLocaleString('ru-RU')} ₸
+                    </p>
                   </div>
                 </div>
               )}
