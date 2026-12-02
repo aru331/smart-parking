@@ -12,7 +12,7 @@ export const languages: { code: Lang; label: string; name: string }[] = [
 
 const kk = {
   nav: {
-    links: ['Тұрақтар', 'Артықшылықтар', 'Салыстыру', 'Бағалар', 'Сұрақтар'],
+    links: ['Тұрақтар', 'Артықшылықтар', 'Брондау тарихы', 'Салыстыру', 'Бағалар', 'Сұрақтар'],
     book: 'Орын брондау',
     home: 'Тұрақ.kz басты бет',
     main: 'Негізгі мәзір',
@@ -66,6 +66,22 @@ const kk = {
     paymentError: 'Төлемді бастау мүмкін болмады. Қайталап көріңіз.',
     cancel: 'Карта төлемі Stripe-тың қорғалған бетінде ашылады. Kaspi QR және Halyk ePay әзірге қосылмаған.',
     success: 'Орын брондалды!',
+  },
+  history: {
+    eyebrow: 'Сапарларыңыз туралы мәлімет',
+    title: 'Брондау тарихы',
+    description: 'Төлемі расталған брондауларыңыз осы құрылғыда сақталады.',
+    empty: 'Сізде әзірге брондаулар жоқ',
+    loading: 'Тарих жүктелуде…',
+    lot: 'Тұрақ орны',
+    spot: 'Тұрақ орнының нөмірі',
+    plate: 'Көлік нөмірі',
+    date: 'Күні',
+    time: 'Уақыты',
+    price: 'Бағасы',
+    statuses: { active: 'Белсенді', completed: 'Аяқталған', cancelled: 'Бас тартылған' },
+    back: 'Орын брондау',
+    view: 'Брондау тарихын көру',
   },
   advantages: {
     eyebrow: 'Артықшылықтар',
@@ -133,7 +149,7 @@ type Dict = typeof kk
 
 const ru: Dict = {
   nav: {
-    links: ['Парковки', 'Преимущества', 'Сравнение', 'Цены', 'Вопросы'],
+    links: ['Парковки', 'Преимущества', 'История бронирований', 'Сравнение', 'Цены', 'Вопросы'],
     book: 'Забронировать',
     home: 'Тұрақ.kz главная',
     main: 'Главное меню',
@@ -187,6 +203,22 @@ const ru: Dict = {
     paymentError: 'Не удалось начать оплату. Попробуйте ещё раз.',
     cancel: 'Оплата картой откроется на защищённой странице Stripe. Kaspi QR и Halyk ePay пока не подключены.',
     success: 'Место забронировано!',
+  },
+  history: {
+    eyebrow: 'Сведения о ваших поездках',
+    title: 'История бронирований',
+    description: 'Подтверждённые оплаты сохраняются на этом устройстве.',
+    empty: 'У вас пока нет бронирований',
+    loading: 'Загружаем историю…',
+    lot: 'Парковка',
+    spot: 'Номер места',
+    plate: 'Номер автомобиля',
+    date: 'Дата',
+    time: 'Время',
+    price: 'Стоимость',
+    statuses: { active: 'Активно', completed: 'Завершено', cancelled: 'Отменено' },
+    back: 'Забронировать место',
+    view: 'История бронирований',
   },
   advantages: {
     eyebrow: 'Преимущества',
@@ -252,7 +284,7 @@ const ru: Dict = {
 
 const en: Dict = {
   nav: {
-    links: ['Parking', 'Advantages', 'Compare', 'Pricing', 'FAQ'],
+    links: ['Parking', 'Advantages', 'Booking history', 'Compare', 'Pricing', 'FAQ'],
     book: 'Book a spot',
     home: 'Тұрақ.kz home',
     main: 'Main menu',
@@ -306,6 +338,22 @@ const en: Dict = {
     paymentError: 'Could not start payment. Please try again.',
     cancel: 'Card payment opens on Stripe’s secure page. Kaspi QR and Halyk ePay are not connected yet.',
     success: 'Spot booked!',
+  },
+  history: {
+    eyebrow: 'Your parking activity',
+    title: 'Booking history',
+    description: 'Confirmed bookings are saved on this device.',
+    empty: 'You don’t have any bookings yet',
+    loading: 'Loading booking history…',
+    lot: 'Parking location',
+    spot: 'Parking space',
+    plate: 'Vehicle plate',
+    date: 'Date',
+    time: 'Time',
+    price: 'Price',
+    statuses: { active: 'Active', completed: 'Completed', cancelled: 'Cancelled' },
+    back: 'Book a parking space',
+    view: 'View booking history',
   },
   advantages: {
     eyebrow: 'Advantages',
