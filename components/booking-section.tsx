@@ -1,7 +1,8 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { CheckCircle2, Zap, Accessibility } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { LoaderCircle, Zap, Accessibility } from 'lucide-react'
+import { createParkingCheckoutSession } from '@/app/actions/checkout'
 import { cn } from '@/lib/utils'
 import { useLang } from '@/lib/i18n'
 
@@ -20,16 +21,16 @@ const evSpots = ['A8', 'B8']
 const accessibleSpots = ['A1', 'B1']
 const durations = [1, 2, 3, 5, 8, 24]
 
-type Booking = { lotId: LotId; spot: string; hours: number; total: number }
-
 export function BookingSection() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const b = t.booking
   const [lotId, setLotId] = useState<LotId>(lots[0].id)
   const [spot, setSpot] = useState<string | null>(null)
   const [hours, setHours] = useState(2)
   const [plate, setPlate] = useState('')
-  const [confirmed, setConfirmed] = useState<Booking | null>(null)
+  const [pending, setPending] = useState(false)
+  const [paymentError, setPaymentError] = useState('')
+  const attemptIdRef = useRef<string | null>(null)
 
   const lot = lots.find((l) => l.id === lotId)!
   const total = useMemo(() => {
@@ -41,10 +42,27 @@ export function BookingSection() {
   const plateValid = /^[0-9]{3}\s?[A-ZА-Я]{2,3}\s?[0-9]{2}$/i.test(plate.trim())
   const durationLabel = (d: number) => (d === 24 ? b.day : `${d} ${b.hours}`)
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!spot || !plateValid) return
-    setConfirmed({ lotId, spot, hours, total })
+    if (!spot || !plateValid || pending) return
+    setPending(true)
+    setPaymentError('')
+    attemptIdRef.current ??= crypto.randomUUID()
+
+    try {
+      const checkout = await createParkingCheckoutSession({
+        lotId,
+        spot,
+        hours,
+        plate: plate.trim(),
+        lang,
+        attemptId: attemptIdRef.current,
+      })
+      window.location.assign(checkout.url)
+    } catch {
+      setPaymentError(b.paymentError)
+      setPending(false)
+    }
   }
 
   return (
@@ -68,7 +86,7 @@ export function BookingSection() {
                   onClick={() => {
                     setLotId(l.id)
                     setSpot(null)
-                    setConfirmed(null)
+                    setPaymentError('')
                   }}
                   className={cn(
                     'rounded-lg border px-4 py-2 text-left text-sm transition-colors',
@@ -111,7 +129,7 @@ export function BookingSection() {
                             aria-label={b.spotLabel(id, taken)}
                             onClick={() => {
                               setSpot(id)
-                              setConfirmed(null)
+                              setPaymentError('')
                             }}
                             className={cn(
                               'flex h-14 flex-col items-center justify-center rounded-md border-2 border-dashed text-xs font-semibold transition-all',
@@ -184,26 +202,16 @@ export function BookingSection() {
 
             <button
               type="submit"
-              disabled={!spot || !plateValid}
-              className="mt-4 rounded-lg bg-accent py-3 font-semibold text-accent-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              disabled={!spot || !plateValid || pending}
+              aria-busy={pending}
+              className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-accent py-3 font-semibold text-accent-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {b.pay}
+              {pending && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
+              {pending ? b.processing : b.pay}
             </button>
             <p className="mt-2 text-center text-xs text-muted-foreground">{b.cancel}</p>
 
-            <div aria-live="polite">
-              {confirmed && (
-                <div className="mt-4 flex gap-2 rounded-lg border border-success/40 bg-success/10 p-3 text-sm">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
-                  <div>
-                    <p className="font-semibold">{b.success}</p>
-                    <p className="text-muted-foreground">
-                      {b.lots[confirmed.lotId]} · {confirmed.spot} · {durationLabel(confirmed.hours)} · {confirmed.total.toLocaleString('ru-RU')} ₸
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
+            {paymentError && <p role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{paymentError}</p>}
           </form>
         </div>
       </div>
