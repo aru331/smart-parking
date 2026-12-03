@@ -12,7 +12,7 @@ export const languages: { code: Lang; label: string; name: string }[] = [
 
 const kk = {
   nav: {
-    links: ['Тұрақтар', 'Артықшылықтар', 'Брондау тарихы', 'Салыстыру', 'Бағалар', 'Сұрақтар'],
+    links: ['Тұрақтар', 'Артықшылықтар', 'Брондау тарихы', 'Менің QR-кодым', 'Салыстыру', 'Бағалар', 'Сұрақтар'],
     book: 'Орын брондау',
     home: 'Тұрақ.kz басты бет',
     main: 'Негізгі мәзір',
@@ -82,6 +82,7 @@ const kk = {
     statuses: { active: 'Белсенді', completed: 'Аяқталған', cancelled: 'Бас тартылған' },
     back: 'Орын брондау',
     view: 'Брондау тарихын көру',
+    qrShow: 'QR-кодты көрсету',
     cancel: 'Брондаудан бас тарту',
     confirmCancel: 'Брондаудан бас тартып, толық қайтарымды сұратасыз ба?',
     confirm: 'Иә, бас тарту',
@@ -159,7 +160,7 @@ type Dict = typeof kk
 
 const ru: Dict = {
   nav: {
-    links: ['Парковки', 'Преимущества', 'История бронирований', 'Сравнение', 'Цены', 'Вопросы'],
+    links: ['Парковки', 'Преимущества', 'История бронирований', 'Мой QR-код', 'Сравнение', 'Цены', 'Вопросы'],
     book: 'Забронировать',
     home: 'Тұрақ.kz главная',
     main: 'Главное меню',
@@ -229,6 +230,7 @@ const ru: Dict = {
     statuses: { active: 'Активно', completed: 'Завершено', cancelled: 'Отменено' },
     back: 'Забронировать место',
     view: 'История бронирований',
+    qrShow: 'Показать QR-код',
     cancel: 'Отменить бронирование',
     confirmCancel: 'Отменить бронирование и запросить полный возврат?',
     confirm: 'Да, отменить',
@@ -304,7 +306,7 @@ const ru: Dict = {
 
 const en: Dict = {
   nav: {
-    links: ['Parking', 'Advantages', 'Booking history', 'Compare', 'Pricing', 'FAQ'],
+    links: ['Parking', 'Advantages', 'Booking history', 'My QR code', 'Compare', 'Pricing', 'FAQ'],
     book: 'Book a spot',
     home: 'Тұрақ.kz home',
     main: 'Main menu',
@@ -374,6 +376,7 @@ const en: Dict = {
     statuses: { active: 'Active', completed: 'Completed', cancelled: 'Cancelled' },
     back: 'Book a parking space',
     view: 'View booking history',
+    qrShow: 'Show QR code',
     cancel: 'Cancel booking',
     confirmCancel: 'Cancel this booking and request a full refund?',
     confirm: 'Yes, cancel',

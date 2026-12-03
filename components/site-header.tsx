@@ -7,7 +7,7 @@ import { Logo } from '@/components/logo'
 import { languages, useLang } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
-const hrefs = ['#booking', '#advantages', '/booking-history', '#compare', '#pricing', '#faq']
+const hrefs = ['#booking', '#advantages', '/booking-history', '/my-qr-code', '#compare', '#pricing', '#faq']
 
 function LanguageSwitcher() {
   const { lang, setLang, t } = useLang()

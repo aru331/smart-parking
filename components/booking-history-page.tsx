@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, CalendarDays, CarFront, Clock3, CreditCard, History, LoaderCircle, MapPin, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, CalendarDays, CarFront, Clock3, CreditCard, History, LoaderCircle, MapPin, QrCode, type LucideIcon } from 'lucide-react'
 import { cancelParkingBooking } from '@/app/actions/cancel-booking'
 import { useLang } from '@/lib/i18n'
 import { getBookingHistory, markBookingCancelled, type BookingStatus, type ParkingBooking } from '@/lib/booking-history'
@@ -157,6 +157,16 @@ export function BookingHistoryPage() {
                       <BookingDetail icon={Clock3} label={h.time} value={`${formatTime(booking.startAt)} – ${formatTime(endAt)}`} />
                       <BookingDetail icon={CreditCard} label={h.price} value={formatPrice(booking.amountKzt)} strong />
                     </dl>
+
+                    <div className="mt-5 flex flex-wrap gap-3 border-t pt-4">
+                      <Link
+                        href={`/my-qr-code?bookingId=${encodeURIComponent(booking.id)}`}
+                        className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <QrCode aria-hidden="true" className="size-4" />
+                        {h.qrShow}
+                      </Link>
+                    </div>
 
                     {canCancel && (
                       <div className="mt-5 border-t pt-4">

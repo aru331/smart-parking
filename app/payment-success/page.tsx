@@ -15,6 +15,7 @@ const copy = {
     back: 'Басты бетке қайту',
     pending: 'Төлем расталмады. Stripe-тағы төлем күйін тексеріңіз немесе қайта көріңіз.',
     history: 'Брондау тарихын көру',
+    qr: 'QR-кодты көрсету',
   },
   ru: {
     title: 'Оплата прошла успешно',
@@ -26,6 +27,7 @@ const copy = {
     back: 'Вернуться на главную',
     pending: 'Оплата не подтверждена. Проверьте статус платежа в Stripe или попробуйте снова.',
     history: 'История бронирований',
+    qr: 'Показать QR-код',
   },
   en: {
     title: 'Payment successful',
@@ -37,6 +39,7 @@ const copy = {
     back: 'Back to home',
     pending: 'Payment is not confirmed. Check its status in Stripe or try again.',
     history: 'View booking history',
+    qr: 'Show QR code',
   },
 } satisfies Record<Lang, Record<string, string>>
 
@@ -119,6 +122,14 @@ export default async function PaymentSuccessPage({
           <Link href="/#booking" className="inline-flex rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90">
             {text.back}
           </Link>
+          {paid && booking && (
+            <Link
+              href={`/my-qr-code?bookingId=${encodeURIComponent(booking.id)}`}
+              className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              {text.qr}
+            </Link>
+          )}
           {paid && (
             <Link href="/booking-history" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
               {text.history}
