@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Inter, Unbounded } from 'next/font/google'
+import 'leaflet/dist/leaflet.css'
 import './globals.css'
 
 const inter = Inter({
@@ -16,7 +17,7 @@ const unbounded = Unbounded({
 export const metadata: Metadata = {
   title: 'Тұрақ.kz — Автотұрақты онлайн брондау',
   description:
-    'Қазақстандағы автотұрақтарды нақты уақытта табу және брондау. Толық қазақша интерфейс, Kaspi арқылы төлем, жасырын комиссиясыз.',
+    'Ақтаудағы автотұрақтарды картадан табыңыз, қауіпсіз брондаңыз және GPS арқылы таңдалған тұраққа бағыт алыңыз.',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -38,7 +39,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="kk" className={`${inter.variable} ${unbounded.variable}`}>
+    <html lang="kk" className={`bg-background ${inter.variable} ${unbounded.variable}`}>
       <body className="font-sans antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}

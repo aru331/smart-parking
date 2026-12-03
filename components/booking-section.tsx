@@ -1,13 +1,14 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
-import { LoaderCircle, Zap, Accessibility } from 'lucide-react'
+import { Accessibility, LoaderCircle, Navigation, Zap } from 'lucide-react'
 import { createParkingCheckoutSession } from '@/app/actions/checkout'
 import { savePendingCancellation } from '@/lib/booking-history'
 import { cn } from '@/lib/utils'
 import { useLang } from '@/lib/i18n'
+import type { ParkingLotId } from '@/lib/parking-locations'
 
-type LotId = 'station' | 'embankment' | 'airport'
+type LotId = ParkingLotId
 type Lot = { id: LotId; pricePerHour: number; occupied: string[] }
 
 const lots: Lot[] = [
@@ -104,6 +105,13 @@ export function BookingSection() {
                 </button>
               ))}
             </div>
+            <a
+              href={`/gps-navigation?lotId=${lotId}`}
+              className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <Navigation className="size-4" aria-hidden="true" />
+              {t.gps.navigateFromBooking}
+            </a>
 
             <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
               <Legend className="bg-success/15 border-success/40" label={b.legendFree} />
