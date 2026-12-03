@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { LoaderCircle, Zap, Accessibility } from 'lucide-react'
 import { createParkingCheckoutSession } from '@/app/actions/checkout'
+import { savePendingCancellation } from '@/lib/booking-history'
 import { cn } from '@/lib/utils'
 import { useLang } from '@/lib/i18n'
 
@@ -58,6 +59,9 @@ export function BookingSection() {
         lang,
         attemptId: attemptIdRef.current,
       })
+      if (!savePendingCancellation(checkout.sessionId, checkout.cancelToken)) {
+        throw new Error('Unable to safely store the booking cancellation capability')
+      }
       window.location.assign(checkout.url)
     } catch {
       setPaymentError(b.paymentError)

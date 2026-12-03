@@ -1,5 +1,6 @@
 'use server'
 
+import { createHmac } from 'node:crypto'
 import { headers } from 'next/headers'
 import { stripe } from '@/lib/stripe'
 import type { Lang } from '@/lib/i18n'
@@ -39,6 +40,9 @@ export async function createParkingCheckoutSession(input: ParkingCheckoutInput) 
 
   const baseTotal = lot.pricePerHour * input.hours
   const total = input.hours >= 24 ? Math.round(baseTotal * 0.6) : baseTotal
+  const cancelToken = createHmac('sha256', process.env.STRIPE_SECRET_KEY!)
+    .update(`parking-cancel:${input.attemptId}`)
+    .digest('hex')
   const requestHeaders = await headers()
   const host = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host')
   if (!host) throw new Error('Unable to determine site URL')
@@ -73,6 +77,7 @@ export async function createParkingCheckoutSession(input: ParkingCheckoutInput) 
         hours: String(input.hours),
         plate: input.plate.trim().toUpperCase(),
         lang: input.lang,
+        cancelToken,
       },
       success_url: `${siteOrigin}/payment-success?session_id={CHECKOUT_SESSION_ID}&lang=${input.lang}`,
       cancel_url: `${siteOrigin}/?payment=cancelled#booking`,
@@ -81,5 +86,5 @@ export async function createParkingCheckoutSession(input: ParkingCheckoutInput) 
   )
 
   if (!session.url) throw new Error('Unable to create checkout session')
-  return { url: session.url }
+  return { url: session.url, sessionId: session.id, cancelToken }
 }

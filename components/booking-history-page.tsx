@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, CalendarDays, CarFront, Clock3, CreditCard, History, MapPin, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, CalendarDays, CarFront, Clock3, CreditCard, History, LoaderCircle, MapPin, type LucideIcon } from 'lucide-react'
+import { cancelParkingBooking } from '@/app/actions/cancel-booking'
 import { useLang } from '@/lib/i18n'
-import { getBookingHistory, type BookingStatus, type ParkingBooking } from '@/lib/booking-history'
+import { getBookingHistory, markBookingCancelled, type BookingStatus, type ParkingBooking } from '@/lib/booking-history'
 import { cn } from '@/lib/utils'
 
 const lotNames = {
@@ -20,6 +21,8 @@ const monthNames = {
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
 } as const
 
+const CANCELLATION_WINDOW_MS = 15 * 60 * 1000
+
 function statusFor(booking: ParkingBooking, now: number): BookingStatus {
   if (booking.status === 'cancelled') return 'cancelled'
   return booking.startAt + booking.hours * 60 * 60 * 1000 <= now ? 'completed' : 'active'
@@ -30,6 +33,9 @@ export function BookingHistoryPage() {
   const [bookings, setBookings] = useState<ParkingBooking[]>([])
   const [loaded, setLoaded] = useState(false)
   const [now, setNow] = useState(0)
+  const [confirmingId, setConfirmingId] = useState<string | null>(null)
+  const [cancellingId, setCancellingId] = useState<string | null>(null)
+  const [feedback, setFeedback] = useState<{ bookingId: string; message: string; error: boolean } | null>(null)
   const h = t.history
   const locale = localeByLanguage[lang]
 
@@ -37,6 +43,8 @@ export function BookingHistoryPage() {
     setBookings(getBookingHistory())
     setNow(Date.now())
     setLoaded(true)
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000)
+    return () => window.clearInterval(timer)
   }, [])
 
   const formatTime = (timestamp: number) =>
@@ -48,6 +56,38 @@ export function BookingHistoryPage() {
   }
 
   const formatPrice = (amount: number) => `${new Intl.NumberFormat(locale).format(amount)} ₸`
+
+  async function requestCancellation(booking: ParkingBooking) {
+    if (!booking.cancelToken || cancellingId) return
+    setCancellingId(booking.id)
+    setFeedback(null)
+
+    try {
+      const result = await cancelParkingBooking(booking.id, booking.cancelToken)
+      if (!result.ok) {
+        setFeedback({
+          bookingId: booking.id,
+          message: result.reason === 'expired' ? h.cancelExpired : h.cancelError,
+          error: true,
+        })
+        return
+      }
+
+      setBookings((current) => current.map((saved) => saved.id === booking.id ? { ...saved, status: 'cancelled' } : saved))
+      setNow(Date.now())
+      const savedLocally = markBookingCancelled(booking.id)
+      setFeedback({
+        bookingId: booking.id,
+        message: !savedLocally ? h.cancelSaveError : result.refundStatus === 'pending' ? h.refundPending : h.cancelSuccess,
+        error: !savedLocally,
+      })
+    } catch {
+      setFeedback({ bookingId: booking.id, message: h.cancelError, error: true })
+    } finally {
+      setCancellingId(null)
+      setConfirmingId(null)
+    }
+  }
 
   return (
     <main className="min-h-[70vh] py-12 md:py-16">
@@ -90,6 +130,7 @@ export function BookingHistoryPage() {
                 completed: 'border-border bg-muted text-muted-foreground',
                 cancelled: 'border-destructive/30 bg-destructive/10 text-destructive',
               }
+              const canCancel = status === 'active' && Boolean(booking.cancelToken) && now < booking.startAt + CANCELLATION_WINDOW_MS
 
               return (
                 <li key={booking.id}>
@@ -116,6 +157,51 @@ export function BookingHistoryPage() {
                       <BookingDetail icon={Clock3} label={h.time} value={`${formatTime(booking.startAt)} – ${formatTime(endAt)}`} />
                       <BookingDetail icon={CreditCard} label={h.price} value={formatPrice(booking.amountKzt)} strong />
                     </dl>
+
+                    {canCancel && (
+                      <div className="mt-5 border-t pt-4">
+                        {confirmingId === booking.id ? (
+                          <div>
+                            <p className="text-sm text-muted-foreground">{h.confirmCancel}</p>
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() => void requestCancellation(booking)}
+                                disabled={cancellingId === booking.id}
+                                className="inline-flex items-center gap-2 rounded-lg bg-destructive px-4 py-2 text-sm font-semibold text-destructive-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                              >
+                                {cancellingId === booking.id && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
+                                {cancellingId === booking.id ? h.cancelling : h.confirm}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmingId(null)}
+                                disabled={cancellingId === booking.id}
+                                className="rounded-lg border px-4 py-2 text-sm font-semibold transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
+                              >
+                                {h.keep}
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFeedback(null)
+                              setConfirmingId(booking.id)
+                            }}
+                            className="rounded-lg border border-destructive/30 px-4 py-2 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            {h.cancel}
+                          </button>
+                        )}
+                      </div>
+                    )}
+                    {feedback?.bookingId === booking.id && (
+                      <p className={cn('mt-3 text-sm', feedback.error ? 'text-destructive' : 'text-success')} role={feedback.error ? 'alert' : 'status'} aria-live="polite">
+                        {feedback.message}
+                      </p>
+                    )}
                   </article>
                 </li>
               )
