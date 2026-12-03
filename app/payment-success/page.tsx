@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { BookingHistoryRecorder } from '@/components/booking-history-recorder'
-import { stripe } from '@/lib/stripe'
+import { getStripe } from '@/lib/stripe'
+import type Stripe from 'stripe'
 import type { ParkingBooking } from '@/lib/booking-history'
 import type { Lang } from '@/lib/i18n'
 
@@ -58,11 +59,11 @@ export default async function PaymentSuccessPage({
   const lang = (['kk', 'ru', 'en'].includes(String(params.lang)) ? String(params.lang) : 'kk') as Lang
   const text = copy[lang]
   const sessionId = Array.isArray(params.session_id) ? params.session_id[0] : params.session_id
-  let session: Awaited<ReturnType<typeof stripe.checkout.sessions.retrieve>> | null = null
+  let session: Stripe.Checkout.Session | null = null
 
   if (sessionId && /^cs_(test_|live_)[A-Za-z0-9]+$/.test(sessionId)) {
     try {
-      session = await stripe.checkout.sessions.retrieve(sessionId)
+      session = await getStripe().checkout.sessions.retrieve(sessionId)
     } catch {
       session = null
     }

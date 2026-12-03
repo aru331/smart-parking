@@ -2,7 +2,7 @@
 
 import { timingSafeEqual } from 'node:crypto'
 import { headers } from 'next/headers'
-import { stripe } from '@/lib/stripe'
+import { getStripe } from '@/lib/stripe'
 
 const CANCELLATION_WINDOW_MS = 15 * 60 * 1000
 const SESSION_ID_PATTERN = /^cs_(test_|live_)[A-Za-z0-9]+$/
@@ -39,6 +39,7 @@ export async function cancelParkingBooking(sessionId: string, cancelToken: strin
   if (!hasValidOrigin(requestHeaders.get('origin'), host, protocol)) return { ok: false, reason: 'invalid' }
 
   try {
+    const stripe = getStripe()
     const session = await stripe.checkout.sessions.retrieve(sessionId)
     if (!matchesToken(cancelToken, session.metadata?.cancelToken)) return { ok: false, reason: 'invalid' }
     if (session.status !== 'complete' || session.payment_status !== 'paid') return { ok: false, reason: 'unpaid' }
