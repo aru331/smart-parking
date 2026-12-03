@@ -93,3 +93,16 @@
     @apply bg-background text-foreground;
   }
 }
+
+.leaflet-container {
+  z-index: 0;
+  font: inherit;
+}
+
+.leaflet-control-attribution {
+  max-width: calc(100% - 12px);
+}
+
+.leaflet-container a {
+  color: var(--primary);
+}

@@ -7,7 +7,7 @@ import { Logo } from '@/components/logo'
 import { languages, useLang } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
-const hrefs = ['#booking', '#advantages', '/booking-history', '/my-qr-code', '#compare', '#pricing', '#faq']
+const hrefs = ['#booking', '#advantages', '/booking-history', '/my-qr-code', '/gps-navigation', '#compare', '#pricing', '#faq']
 
 function LanguageSwitcher() {
   const { lang, setLang, t } = useLang()
@@ -50,12 +50,12 @@ export function SiteHeader() {
           <Logo />
         </a>
 
-        <nav aria-label={t.nav.main} className="hidden items-center gap-6 lg:flex">
+        <nav aria-label={t.nav.main} className="hidden items-center gap-2 xl:flex">
           {links.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="text-sm text-primary-foreground/75 transition-colors hover:text-accent"
+              className="whitespace-nowrap text-sm text-primary-foreground/75 transition-colors hover:text-accent"
             >
               {link.label}
             </a>
@@ -66,13 +66,13 @@ export function SiteHeader() {
           <LanguageSwitcher />
           <a
             href={bookingHref}
-            className="hidden rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 lg:block"
+            className="hidden whitespace-nowrap rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 xl:block"
           >
             {t.nav.book}
           </a>
           <button
             type="button"
-            className="lg:hidden"
+            className="xl:hidden"
             aria-label={open ? t.nav.close : t.nav.open}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -83,7 +83,7 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <nav aria-label={t.nav.mobile} className="border-t border-white/10 px-4 pb-4 lg:hidden">
+        <nav aria-label={t.nav.mobile} className="border-t border-white/10 px-4 pb-4 xl:hidden">
           {links.map((link) => (
             <a
               key={link.href}
