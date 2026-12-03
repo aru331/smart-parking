@@ -1,12 +1,13 @@
 'use client'
 
 import { useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
 import { Logo } from '@/components/logo'
 import { languages, useLang } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
-const hrefs = ['#booking', '#advantages', '#compare', '#pricing', '#faq']
+const hrefs = ['#booking', '#advantages', '/booking-history', '/my-qr-code', '#compare', '#pricing', '#faq']
 
 function LanguageSwitcher() {
   const { lang, setLang, t } = useLang()
@@ -34,13 +35,18 @@ function LanguageSwitcher() {
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
+  const pathname = usePathname()
   const { t } = useLang()
-  const links = hrefs.map((href, i) => ({ href, label: t.nav.links[i] }))
+  const links = hrefs.map((href, i) => ({
+    href: href.startsWith('/') || pathname === '/' ? href : `/${href}`,
+    label: t.nav.links[i],
+  }))
+  const bookingHref = pathname === '/' ? '#booking' : '/#booking'
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-primary/95 text-primary-foreground backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-        <a href="#" aria-label={t.nav.home}>
+        <a href="/" aria-label={t.nav.home}>
           <Logo />
         </a>
 
@@ -59,7 +65,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-3">
           <LanguageSwitcher />
           <a
-            href="#booking"
+            href={bookingHref}
             className="hidden rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 lg:block"
           >
             {t.nav.book}
@@ -89,7 +95,7 @@ export function SiteHeader() {
             </a>
           ))}
           <a
-            href="#booking"
+            href={bookingHref}
             onClick={() => setOpen(false)}
             className="mt-2 block rounded-lg bg-accent px-4 py-3 text-center font-semibold text-accent-foreground"
           >

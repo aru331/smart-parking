@@ -1,5 +1,7 @@
 import Link from 'next/link'
+import { BookingHistoryRecorder } from '@/components/booking-history-recorder'
 import { stripe } from '@/lib/stripe'
+import type { ParkingBooking } from '@/lib/booking-history'
 import type { Lang } from '@/lib/i18n'
 
 const copy = {
@@ -12,6 +14,8 @@ const copy = {
     plate: 'Көлік нөмірі',
     back: 'Басты бетке қайту',
     pending: 'Төлем расталмады. Stripe-тағы төлем күйін тексеріңіз немесе қайта көріңіз.',
+    history: 'Брондау тарихын көру',
+    qr: 'QR-кодты көрсету',
   },
   ru: {
     title: 'Оплата прошла успешно',
@@ -22,6 +26,8 @@ const copy = {
     plate: 'Госномер',
     back: 'Вернуться на главную',
     pending: 'Оплата не подтверждена. Проверьте статус платежа в Stripe или попробуйте снова.',
+    history: 'История бронирований',
+    qr: 'Показать QR-код',
   },
   en: {
     title: 'Payment successful',
@@ -32,6 +38,8 @@ const copy = {
     plate: 'License plate',
     back: 'Back to home',
     pending: 'Payment is not confirmed. Check its status in Stripe or try again.',
+    history: 'View booking history',
+    qr: 'Show QR code',
   },
 } satisfies Record<Lang, Record<string, string>>
 
@@ -64,10 +72,35 @@ export default async function PaymentSuccessPage({
   const metadata = session?.metadata
   const hours = Number(metadata?.hours)
   const lot = metadata?.lotId && lotNames[metadata.lotId]?.[lang]
+  const validHours = [1, 2, 3, 5, 8, 24].includes(hours)
+  const validSpot = /^[A-C][1-8]$/.test(metadata?.spot ?? '')
+  const validPlate = /^[0-9]{3}\s?[A-ZА-Я]{2,3}\s?[0-9]{2}$/i.test(metadata?.plate ?? '')
+  const booking: ParkingBooking | null =
+    paid &&
+    session &&
+    metadata &&
+    lot &&
+    validHours &&
+    validSpot &&
+    validPlate &&
+    session.amount_total !== null &&
+    session.amount_total > 0
+      ? {
+          id: session.id,
+          lotId: metadata.lotId as ParkingBooking['lotId'],
+          spot: metadata.spot,
+          plate: metadata.plate,
+          startAt: session.created * 1000,
+          hours,
+          amountKzt: Math.round(session.amount_total / 100),
+          status: 'active',
+        }
+      : null
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
       <section className="w-full max-w-lg rounded-2xl border bg-card p-8 shadow-sm" aria-live="polite">
+        {booking && <BookingHistoryRecorder booking={booking} />}
         <div className="mb-5 flex size-12 items-center justify-center rounded-full bg-success/15 text-success" aria-hidden="true">
           <span className="text-xl font-bold">{paid ? '✓' : '!'}</span>
         </div>
@@ -85,9 +118,24 @@ export default async function PaymentSuccessPage({
             )}
           </>
         )}
-        <Link href="/#booking" className="mt-7 inline-flex rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90">
-          {text.back}
-        </Link>
+        <div className="mt-7 flex flex-wrap items-center gap-4">
+          <Link href="/#booking" className="inline-flex rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90">
+            {text.back}
+          </Link>
+          {paid && booking && (
+            <Link
+              href={`/my-qr-code?bookingId=${encodeURIComponent(booking.id)}`}
+              className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              {text.qr}
+            </Link>
+          )}
+          {paid && (
+            <Link href="/booking-history" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
+              {text.history}
+            </Link>
+          )}
+        </div>
       </section>
     </main>
   )
