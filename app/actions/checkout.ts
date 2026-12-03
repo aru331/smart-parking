@@ -2,7 +2,7 @@
 
 import { createHmac } from 'node:crypto'
 import { headers } from 'next/headers'
-import { stripe } from '@/lib/stripe'
+import { getStripe } from '@/lib/stripe'
 import type { Lang } from '@/lib/i18n'
 
 export type ParkingCheckoutInput = {
@@ -38,6 +38,7 @@ export async function createParkingCheckoutSession(input: ParkingCheckoutInput) 
     throw new Error('Invalid checkout attempt')
   }
 
+  const stripe = getStripe()
   const baseTotal = lot.pricePerHour * input.hours
   const total = input.hours >= 24 ? Math.round(baseTotal * 0.6) : baseTotal
   const cancelToken = createHmac('sha256', process.env.STRIPE_SECRET_KEY!)
