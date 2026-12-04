@@ -98,7 +98,7 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <nav aria-label={t.nav.mobile} className="border-t border-white/10 px-4 pb-4 xl:hidden">
+        <nav aria-label={t.nav.mobile} className="border-t border-white/10 px-4 pb-4 2xl:hidden">
           {links.map((link) => (
             <a
               key={link.href}
