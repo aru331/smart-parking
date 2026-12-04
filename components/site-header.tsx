@@ -23,7 +23,7 @@ function LanguageSwitcher() {
           aria-pressed={lang === l.code}
           onClick={() => setLang(l.code)}
           className={cn(
-            'rounded px-2 py-1 text-xs font-semibold transition-colors',
+            'rounded px-1 py-1 text-xs font-semibold transition-colors sm:px-2',
             lang === l.code ? 'bg-accent text-accent-foreground' : 'text-primary-foreground/75 hover:text-primary-foreground',
           )}
         >
@@ -48,7 +48,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-primary/95 text-primary-foreground backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4">
         <a href="/" aria-label={t.nav.home}>
           <Logo />
         </a>
@@ -65,11 +65,11 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 sm:gap-3">
           <a
             href="/notifications"
             aria-label={unreadCount > 0 ? `Хабарландырулар, ${unreadCount} оқылмаған` : 'Хабарландырулар'}
-            className="relative inline-flex size-10 items-center justify-center rounded-lg text-primary-foreground transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="relative hidden size-10 items-center justify-center rounded-lg text-primary-foreground transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:inline-flex"
           >
             <Bell aria-hidden="true" className="size-5" />
             {unreadCount > 0 && (
@@ -109,6 +109,13 @@ export function SiteHeader() {
               {link.label}
             </a>
           ))}
+          <a
+            href="/notifications"
+            onClick={() => setOpen(false)}
+            className="block py-3 text-primary-foreground/85"
+          >
+            {t.nav.notifications}
+          </a>
           <a
             href={bookingHref}
             onClick={() => setOpen(false)}

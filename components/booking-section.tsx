@@ -80,7 +80,7 @@ export function BookingSection() {
         </div>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
-          <div className="rounded-2xl border bg-card p-5 md:p-6">
+          <div className="min-w-0 rounded-2xl border bg-card p-5 md:p-6">
             <div role="tablist" aria-label={b.chooseLot} className="flex flex-wrap gap-2">
               {lots.map((l) => (
                 <button
@@ -164,7 +164,7 @@ export function BookingSection() {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="flex flex-col rounded-2xl border bg-card p-5 md:p-6">
+          <form onSubmit={handleSubmit} className="flex min-w-0 flex-col rounded-2xl border bg-card p-5 md:p-6">
             <h3 className="font-display text-lg font-semibold">{b.form}</h3>
 
             <dl className="mt-4 space-y-2 text-sm">
