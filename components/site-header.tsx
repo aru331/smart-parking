@@ -48,12 +48,12 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-primary/95 text-primary-foreground backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4 2xl:max-w-none">
         <a href="/" aria-label={t.nav.home}>
           <Logo />
         </a>
 
-        <nav aria-label={t.nav.main} className="hidden items-center gap-2 xl:flex">
+        <nav aria-label={t.nav.main} className="hidden items-center gap-2 2xl:flex">
           {links.map((link) => (
             <a
               key={link.href}
@@ -81,13 +81,13 @@ export function SiteHeader() {
           <LanguageSwitcher />
           <a
             href={bookingHref}
-            className="hidden whitespace-nowrap rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 xl:block"
+            className="hidden whitespace-nowrap rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 2xl:block"
           >
             {t.nav.book}
           </a>
           <button
             type="button"
-            className="xl:hidden"
+            className="2xl:hidden"
             aria-label={open ? t.nav.close : t.nav.open}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
