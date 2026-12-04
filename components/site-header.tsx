@@ -2,10 +2,11 @@
 
 import { useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { Menu, X } from 'lucide-react'
+import { Bell, Menu, X } from 'lucide-react'
 import { Logo } from '@/components/logo'
 import { languages, useLang } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import { useNotifications } from '@/components/notification-provider'
 
 const hrefs = ['#booking', '#advantages', '/booking-history', '/my-qr-code', '/gps-navigation', '#compare', '#pricing', '#faq']
 
@@ -37,6 +38,8 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
   const { t } = useLang()
+  const { notifications } = useNotifications()
+  const unreadCount = notifications.filter((notification) => !notification.read).length
   const links = hrefs.map((href, i) => ({
     href: href.startsWith('/') || pathname === '/' ? href : `/${href}`,
     label: t.nav.links[i],
@@ -63,6 +66,18 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
+          <a
+            href="/notifications"
+            aria-label={unreadCount > 0 ? `Хабарландырулар, ${unreadCount} оқылмаған` : 'Хабарландырулар'}
+            className="relative inline-flex size-10 items-center justify-center rounded-lg text-primary-foreground transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <Bell aria-hidden="true" className="size-5" />
+            {unreadCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-bold leading-5 text-accent-foreground" aria-hidden="true">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
+          </a>
           <LanguageSwitcher />
           <a
             href={bookingHref}

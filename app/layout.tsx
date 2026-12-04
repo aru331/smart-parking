@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, Unbounded } from 'next/font/google'
 import 'leaflet/dist/leaflet.css'
 import './globals.css'
+import { NotificationProvider } from '@/components/notification-provider'
 
 const inter = Inter({
   subsets: ['latin', 'cyrillic', 'cyrillic-ext'],
@@ -41,7 +42,7 @@ export default function RootLayout({
   return (
     <html lang="kk" className={`bg-background ${inter.variable} ${unbounded.variable}`}>
       <body className="font-sans antialiased">
-        {children}
+        <NotificationProvider>{children}</NotificationProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

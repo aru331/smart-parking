@@ -13,7 +13,7 @@ export type ParkingBooking = {
   cancelToken?: string
 }
 
-const STORAGE_KEY = 'turaq.booking-history.v1'
+export const STORAGE_KEY = 'turaq.booking-history.v1'
 const PENDING_CANCELLATIONS_KEY = 'turaq.booking-cancellation-capabilities.v1'
 const CANCEL_TOKEN_PATTERN = /^[a-f0-9]{64}$/i
 const lotIds = new Set<ParkingLotId>(['station', 'embankment', 'airport'])
@@ -116,6 +116,7 @@ export function recordConfirmedBooking(booking: ParkingBooking) {
     if (!existing || savedBooking.cancelToken !== existing.cancelToken) {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedHistory))
     }
+    window.dispatchEvent(new Event('turaq:booking-history-changed'))
     removePendingCancellation(booking.id)
     return true
   } catch {
@@ -132,6 +133,7 @@ export function markBookingCancelled(sessionId: string) {
     if (!history.some((booking) => booking.id === sessionId)) return false
     const updatedHistory = history.map((booking) => booking.id === sessionId ? { ...booking, status: 'cancelled' as const } : booking)
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedHistory))
+    window.dispatchEvent(new Event('turaq:booking-history-changed'))
     return true
   } catch {
     return false
