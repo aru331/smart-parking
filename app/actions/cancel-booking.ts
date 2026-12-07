@@ -3,6 +3,7 @@
 import { timingSafeEqual } from 'node:crypto'
 import { headers } from 'next/headers'
 import { getStripe } from '@/lib/stripe'
+import { createAdminClient } from '@/lib/supabase/admin'
 
 const CANCELLATION_WINDOW_MS = 15 * 60 * 1000
 const SESSION_ID_PATTERN = /^cs_(test_|live_)[A-Za-z0-9]+$/
@@ -27,6 +28,38 @@ function hasValidOrigin(origin: string | null, host: string | null, protocol: st
 function matchesToken(provided: string, expected: string | null | undefined) {
   if (!TOKEN_PATTERN.test(provided) || !expected || !TOKEN_PATTERN.test(expected)) return false
   return timingSafeEqual(Buffer.from(provided, 'hex'), Buffer.from(expected, 'hex'))
+}
+
+async function markBookingCancelled(sessionId: string) {
+  const supabase = createAdminClient()
+  const { data: booking, error: findError } = await supabase
+    .from('bookings')
+    .select('id, spot_id')
+    .eq('stripe_session_id', sessionId)
+    .maybeSingle()
+  if (findError) throw findError
+  if (!booking) return
+
+  const { error: updateError } = await supabase
+    .from('bookings')
+    .update({ status: 'cancelled' })
+    .eq('id', booking.id)
+    .in('status', ['pending', 'paid'])
+  if (updateError) throw updateError
+
+  const { data: activeBookings, error: activeError } = await supabase
+    .from('bookings')
+    .select('id')
+    .eq('spot_id', booking.spot_id)
+    .in('status', ['pending', 'paid'])
+  if (activeError) throw activeError
+  if (activeBookings.length > 0) return
+
+  const { error: spotError } = await supabase
+    .from('spots')
+    .update({ status: 'free', updated_at: new Date().toISOString() })
+    .eq('id', booking.spot_id)
+  if (spotError) throw spotError
 }
 
 export async function cancelParkingBooking(sessionId: string, cancelToken: string): Promise<CancelBookingResult> {
@@ -60,6 +93,7 @@ export async function cancelParkingBooking(sessionId: string, cancelToken: strin
     const acceptedRefunds = existingRefunds.data.filter((refund) => refund.status === 'succeeded' || refund.status === 'pending')
     const refundedAmount = acceptedRefunds.reduce((sum, refund) => sum + refund.amount, 0)
     if (refundedAmount >= charge.amount) {
+      await markBookingCancelled(sessionId)
       return {
         ok: true,
         refundStatus: acceptedRefunds.some((refund) => refund.status === 'pending') ? 'pending' : 'succeeded',
@@ -76,6 +110,7 @@ export async function cancelParkingBooking(sessionId: string, cancelToken: strin
     )
 
     if (refund.status === 'succeeded' || refund.status === 'pending') {
+      await markBookingCancelled(sessionId)
       return { ok: true, refundStatus: refund.status }
     }
 

@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { MapPin, Clock, ShieldCheck } from 'lucide-react'
 import { useLang } from '@/lib/i18n'
 
-export function Hero() {
+export function Hero({ totalFreeSpots, stationFreeSpots }: { totalFreeSpots: number; stationFreeSpots: number }) {
   const { t } = useLang()
   const h = t.hero
   const stats = [
@@ -19,7 +19,7 @@ export function Hero() {
         <div>
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1 text-xs text-primary-foreground/80">
             <span className="size-2 rounded-full bg-success" aria-hidden="true" />
-            {h.badge}
+            {h.badge(totalFreeSpots)}
           </p>
           <h1 className="text-balance font-display text-3xl font-bold leading-tight md:text-5xl">
             {h.titleA}
@@ -76,7 +76,7 @@ export function Hero() {
               <span className="flex items-center gap-1">
                 <ShieldCheck className="size-4" aria-hidden="true" /> {h.guarded}
               </span>
-              <span className="font-semibold text-success">42 {h.free}</span>
+              <span className="font-semibold text-success">{stationFreeSpots} {h.free}</span>
             </div>
           </div>
         </div>
