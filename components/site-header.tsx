@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { Bell, Menu, X } from 'lucide-react'
 import { Logo } from '@/components/logo'
@@ -37,6 +37,17 @@ function LanguageSwitcher() {
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
+
+  useEffect(() => {
+    if (!open) return
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [open])
   const { t } = useLang()
   const { notifications } = useNotifications()
   const unreadCount = notifications.filter((notification) => !notification.read).length
