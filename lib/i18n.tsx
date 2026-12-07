@@ -14,6 +14,7 @@ const kk = {
   nav: {
     links: ['Тұрақтар', 'Артықшылықтар', 'Брондау тарихы', 'Менің QR-кодым', 'GPS навигация', 'Салыстыру', 'Бағалар', 'Сұрақтар'],
     book: 'Орын брондау',
+    notifications: 'Хабарландырулар',
     home: 'Тұрақ.kz басты бет',
     main: 'Негізгі мәзір',
     mobile: 'Мобильді мәзір',
@@ -192,6 +193,7 @@ const ru: Dict = {
   nav: {
     links: ['Парковки', 'Преимущества', 'История бронирований', 'Мой QR-код', 'GPS-навигация', 'Сравнение', 'Цены', 'Вопросы'],
     book: 'Забронировать',
+    notifications: 'Уведомления',
     home: 'Тұрақ.kz главная',
     main: 'Главное меню',
     mobile: 'Мобильное меню',
@@ -368,6 +370,7 @@ const en: Dict = {
   nav: {
     links: ['Parking', 'Advantages', 'Booking history', 'My QR code', 'GPS navigation', 'Compare', 'Pricing', 'FAQ'],
     book: 'Book a spot',
+    notifications: 'Notifications',
     home: 'Тұрақ.kz home',
     main: 'Main menu',
     mobile: 'Mobile menu',

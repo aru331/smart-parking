@@ -44,6 +44,39 @@ export function BookingSection() {
   const plateValid = /^[0-9]{3}\s?[A-ZА-Я]{2,3}\s?[0-9]{2}$/i.test(plate.trim())
   const durationLabel = (d: number) => (d === 24 ? b.day : `${d} ${b.hours}`)
 
+  function selectLot(nextLotId: LotId) {
+    setLotId(nextLotId)
+    setSpot(null)
+    setPaymentError('')
+  }
+
+  function handleLotTabKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, currentLotId: LotId) {
+    const currentIndex = lots.findIndex((item) => item.id === currentLotId)
+    let nextIndex: number
+
+    switch (event.key) {
+      case 'ArrowRight':
+        nextIndex = (currentIndex + 1) % lots.length
+        break
+      case 'ArrowLeft':
+        nextIndex = (currentIndex - 1 + lots.length) % lots.length
+        break
+      case 'Home':
+        nextIndex = 0
+        break
+      case 'End':
+        nextIndex = lots.length - 1
+        break
+      default:
+        return
+    }
+
+    event.preventDefault()
+    const nextLotId = lots[nextIndex].id
+    selectLot(nextLotId)
+    document.getElementById(`parking-lot-tab-${nextLotId}`)?.focus()
+  }
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!spot || !plateValid || pending) return
@@ -80,19 +113,19 @@ export function BookingSection() {
         </div>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
-          <div className="rounded-2xl border bg-card p-5 md:p-6">
+          <div className="min-w-0 rounded-2xl border bg-card p-5 md:p-6">
             <div role="tablist" aria-label={b.chooseLot} className="flex flex-wrap gap-2">
               {lots.map((l) => (
                 <button
                   key={l.id}
+                  id={`parking-lot-tab-${l.id}`}
                   role="tab"
                   type="button"
+                  aria-controls="parking-lot-panel"
                   aria-selected={l.id === lotId}
-                  onClick={() => {
-                    setLotId(l.id)
-                    setSpot(null)
-                    setPaymentError('')
-                  }}
+                  tabIndex={l.id === lotId ? 0 : -1}
+                  onKeyDown={(event) => handleLotTabKeyDown(event, l.id)}
+                  onClick={() => selectLot(l.id)}
                   className={cn(
                     'rounded-lg border px-4 py-2 text-left text-sm transition-colors',
                     l.id === lotId ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-muted',
@@ -105,6 +138,11 @@ export function BookingSection() {
                 </button>
               ))}
             </div>
+            <div
+              id="parking-lot-panel"
+              role="tabpanel"
+              aria-labelledby={`parking-lot-tab-${lotId}`}
+            >
             <a
               href={`/gps-navigation?lotId=${lotId}`}
               className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -162,9 +200,10 @@ export function BookingSection() {
                 <p className="pt-1 text-center text-[10px] uppercase tracking-[0.3em] text-primary-foreground/40">{b.entrance}</p>
               </div>
             </div>
+            </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="flex flex-col rounded-2xl border bg-card p-5 md:p-6">
+          <form onSubmit={handleSubmit} className="flex min-w-0 flex-col rounded-2xl border bg-card p-5 md:p-6">
             <h3 className="font-display text-lg font-semibold">{b.form}</h3>
 
             <dl className="mt-4 space-y-2 text-sm">
