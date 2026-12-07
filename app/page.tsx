@@ -6,14 +6,19 @@ import { Comparison } from '@/components/comparison'
 import { Pricing } from '@/components/pricing'
 import { Faq, SiteFooter } from '@/components/faq-footer'
 import { LanguageProvider } from '@/lib/i18n'
+import { getParkingPageData } from '@/lib/parking-data'
 
-export default function Page() {
+export const dynamic = 'force-dynamic'
+
+export default async function Page() {
+  const parking = await getParkingPageData()
+
   return (
     <LanguageProvider>
       <SiteHeader />
       <main>
-        <Hero />
-        <BookingSection />
+        <Hero totalFreeSpots={parking.totalFreeSpots} stationFreeSpots={parking.stationFreeSpots} />
+        <BookingSection lots={parking.lots} />
         <Advantages />
         <Comparison />
         <Pricing />

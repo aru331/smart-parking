@@ -3,6 +3,8 @@
 import { createHmac } from 'node:crypto'
 import { headers } from 'next/headers'
 import { getStripe } from '@/lib/stripe'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { isParkingLotId } from '@/lib/parking-locations'
 import type { Lang } from '@/lib/i18n'
 
 export type ParkingCheckoutInput = {
@@ -14,19 +16,12 @@ export type ParkingCheckoutInput = {
   attemptId: string
 }
 
-const LOTS = {
-  station: { pricePerHour: 250, occupied: ['A2', 'A5', 'B1', 'B4', 'B7', 'C3', 'C6'] },
-  embankment: { pricePerHour: 200, occupied: ['A1', 'A3', 'A8', 'B2', 'B5', 'C1', 'C4', 'C7'] },
-  airport: { pricePerHour: 300, occupied: ['A4', 'B3', 'B6', 'C2', 'C8'] },
-} as const
-
 const ALLOWED_HOURS = new Set([1, 2, 3, 5, 8, 24])
 const SUPPORTED_LANGUAGES = new Set<Lang>(['kk', 'ru', 'en'])
 
 export async function createParkingCheckoutSession(input: ParkingCheckoutInput) {
   if (!input || typeof input !== 'object') throw new Error('Invalid booking')
-  const lot = LOTS[input.lotId as keyof typeof LOTS]
-  if (!lot || !/^([A-C])([1-8])$/.test(input.spot) || lot.occupied.includes(input.spot as never)) {
+  if (!isParkingLotId(input.lotId) || !/^([A-C])([1-8])$/.test(input.spot)) {
     throw new Error('Invalid parking spot')
   }
   if (!ALLOWED_HOURS.has(input.hours)) throw new Error('Invalid duration')
@@ -38,9 +33,51 @@ export async function createParkingCheckoutSession(input: ParkingCheckoutInput) 
     throw new Error('Invalid checkout attempt')
   }
 
-  const stripe = getStripe()
-  const baseTotal = lot.pricePerHour * input.hours
+  const supabase = createAdminClient()
+  const { error: expiryError } = await supabase.rpc('expire_pending_parking_bookings')
+  if (expiryError) throw new Error('Unable to refresh parking availability')
+
+  const { data: lot, error: lotError } = await supabase
+    .from('parking_lots')
+    .select('id, price_per_hour')
+    .eq('id', input.lotId)
+    .maybeSingle()
+  if (lotError || !lot) throw new Error('Parking lot is unavailable')
+
+  const { data: parkingSpot, error: spotError } = await supabase
+    .from('spots')
+    .select('id, status')
+    .eq('lot_id', input.lotId)
+    .eq('label', input.spot)
+    .maybeSingle()
+  if (spotError || !parkingSpot || parkingSpot.status !== 'free') {
+    throw new Error('Parking spot is unavailable')
+  }
+
+  const normalizedPlate = input.plate.trim().toUpperCase()
+  const baseTotal = lot.price_per_hour * input.hours
   const total = input.hours >= 24 ? Math.round(baseTotal * 0.6) : baseTotal
+  const { data: bookingId, error: reservationError } = await supabase.rpc('reserve_parking_spot', {
+    p_attempt_id: input.attemptId,
+    p_spot_id: parkingSpot.id,
+    p_plate: normalizedPlate,
+    p_hours: input.hours,
+    p_amount: total,
+  })
+  if (reservationError || typeof bookingId !== 'string') {
+    throw new Error('Unable to reserve this parking spot')
+  }
+
+  const { data: booking, error: bookingError } = await supabase
+    .from('bookings')
+    .select('status')
+    .eq('id', bookingId)
+    .maybeSingle()
+  if (bookingError || booking?.status !== 'pending') {
+    throw new Error('This checkout attempt is no longer active')
+  }
+
+  const stripe = getStripe()
   const cancelToken = createHmac('sha256', process.env.STRIPE_SECRET_KEY!)
     .update(`parking-cancel:${input.attemptId}`)
     .digest('hex')
@@ -76,8 +113,9 @@ export async function createParkingCheckoutSession(input: ParkingCheckoutInput) 
         lotId: input.lotId,
         spot: input.spot,
         hours: String(input.hours),
-        plate: input.plate.trim().toUpperCase(),
+        plate: normalizedPlate,
         lang: input.lang,
+        bookingId,
         cancelToken,
       },
       success_url: `${siteOrigin}/payment-success?session_id={CHECKOUT_SESSION_ID}&lang=${input.lang}`,
@@ -87,5 +125,22 @@ export async function createParkingCheckoutSession(input: ParkingCheckoutInput) 
   )
 
   if (!session.url) throw new Error('Unable to create checkout session')
+
+  const { data: savedBooking, error: saveError } = await supabase
+    .from('bookings')
+    .update({
+      stripe_session_id: session.id,
+      expires_at: new Date((session.expires_at + 60 * 60) * 1000).toISOString(),
+    })
+    .eq('id', bookingId)
+    .eq('status', 'pending')
+    .select('id')
+    .maybeSingle()
+
+  if (saveError || !savedBooking) {
+    await stripe.checkout.sessions.expire(session.id).catch(() => undefined)
+    throw new Error('Unable to save the parking reservation')
+  }
+
   return { url: session.url, sessionId: session.id, cancelToken }
 }

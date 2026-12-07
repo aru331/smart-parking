@@ -6,24 +6,16 @@ import { createParkingCheckoutSession } from '@/app/actions/checkout'
 import { savePendingCancellation } from '@/lib/booking-history'
 import { cn } from '@/lib/utils'
 import { useLang } from '@/lib/i18n'
+import type { ParkingLotAvailability } from '@/lib/parking-types'
 import type { ParkingLotId } from '@/lib/parking-locations'
 
 type LotId = ParkingLotId
-type Lot = { id: LotId; pricePerHour: number; occupied: string[] }
-
-const lots: Lot[] = [
-  { id: 'station', pricePerHour: 250, occupied: ['A2', 'A5', 'B1', 'B4', 'B7', 'C3', 'C6'] },
-  { id: 'embankment', pricePerHour: 200, occupied: ['A1', 'A3', 'A8', 'B2', 'B5', 'C1', 'C4', 'C7'] },
-  { id: 'airport', pricePerHour: 300, occupied: ['A4', 'B3', 'B6', 'C2', 'C8'] },
-]
 
 const rows = ['A', 'B', 'C']
 const cols = [1, 2, 3, 4, 5, 6, 7, 8]
-const evSpots = ['A8', 'B8']
-const accessibleSpots = ['A1', 'B1']
 const durations = [1, 2, 3, 5, 8, 24]
 
-export function BookingSection() {
+export function BookingSection({ lots }: { lots: ParkingLotAvailability[] }) {
   const { t, lang } = useLang()
   const b = t.booking
   const [lotId, setLotId] = useState<LotId>(lots[0].id)
@@ -40,7 +32,7 @@ export function BookingSection() {
     return hours >= 24 ? Math.round(base * 0.6) : base
   }, [lot, hours])
 
-  const freeCount = rows.length * cols.length - lot.occupied.length
+  const freeCount = lot.spots.filter((item) => item.status === 'free').length
   const plateValid = /^[0-9]{3}\s?[A-ZА-Я]{2,3}\s?[0-9]{2}$/i.test(plate.trim())
   const durationLabel = (d: number) => (d === 24 ? b.day : `${d} ${b.hours}`)
 
@@ -168,7 +160,8 @@ export function BookingSection() {
                     <div className="grid flex-1 grid-cols-8 gap-2">
                       {cols.map((c) => {
                         const id = `${row}${c}`
-                        const taken = lot.occupied.includes(id)
+                        const parkingSpot = lot.spots.find((item) => item.label === id)
+                        const taken = !parkingSpot || parkingSpot.status !== 'free'
                         const selected = spot === id
                         return (
                           <button
@@ -189,8 +182,8 @@ export function BookingSection() {
                             )}
                           >
                             {id}
-                            {evSpots.includes(id) && <Zap className="size-3" aria-hidden="true" />}
-                            {accessibleSpots.includes(id) && <Accessibility className="size-3" aria-hidden="true" />}
+                            {parkingSpot?.isEv && <Zap className="size-3" aria-hidden="true" />}
+                            {parkingSpot?.isAccessible && <Accessibility className="size-3" aria-hidden="true" />}
                           </button>
                         )
                       })}

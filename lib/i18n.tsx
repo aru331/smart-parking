@@ -23,7 +23,7 @@ const kk = {
     language: 'Тілді таңдау',
   },
   hero: {
-    badge: 'Ақтауда қазір 312 бос орын бар',
+    badge: (count: number) => `Ақтауда қазір ${count} бос орын бар`,
     titleA: 'Көлігіңізге орын — ',
     titleB: '30 секундта',
     text: 'Ақтау қаласындағы автотұрақтарды нақты уақытта көріп, алдын ала брондаңыз. Қазақ, орыс және ағылшын тілдерінде, Stripe арқылы қауіпсіз карта төлемі және ешқандай жасырын комиссия жоқ.',
@@ -202,7 +202,7 @@ const ru: Dict = {
     language: 'Выбор языка',
   },
   hero: {
-    badge: 'Сейчас в Актау 312 свободных мест',
+    badge: (count: number) => `Сейчас в Актау ${count} свободных мест`,
     titleA: 'Место для вашей машины — ',
     titleB: 'за 30 секунд',
     text: 'Смотрите свободные места на парковках Актау в реальном времени и бронируйте заранее. Интерфейс на казахском, русском и английском, безопасная оплата картой через Stripe и никаких скрытых комиссий.',
@@ -379,7 +379,7 @@ const en: Dict = {
     language: 'Choose language',
   },
   hero: {
-    badge: '312 spots available in Aktau right now',
+    badge: (count: number) => `${count} spots available in Aktau right now`,
     titleA: 'A spot for your car — ',
     titleB: 'in 30 seconds',
     text: 'See free spaces at Aktau parking lots in real time and book ahead. Available in Kazakh, Russian and English, with secure Stripe card checkout and no hidden fees.',

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { BookingHistoryRecorder } from '@/components/booking-history-recorder'
 import { getStripe } from '@/lib/stripe'
+import { createAdminClient } from '@/lib/supabase/admin'
 import type Stripe from 'stripe'
 import type { ParkingBooking } from '@/lib/booking-history'
 import type { Lang } from '@/lib/i18n'
@@ -72,6 +73,52 @@ export default async function PaymentSuccessPage({
   const paid = session?.payment_status === 'paid'
   const metadata = session?.metadata
   const hours = Number(metadata?.hours)
+  let bookingRecord: { id: string; spot_id: string; amount: number } | null = null
+
+  if (
+    paid &&
+    session &&
+    metadata?.bookingId &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(metadata.bookingId)
+  ) {
+    const supabase = createAdminClient()
+    const { data: record, error: bookingError } = await supabase
+      .from('bookings')
+      .select('id, spot_id, amount, status')
+      .eq('id', metadata.bookingId)
+      .eq('stripe_session_id', session.id)
+      .maybeSingle()
+
+    if (
+      !bookingError &&
+      record &&
+      ['pending', 'paid'].includes(record.status) &&
+      session.amount_total === record.amount * 100
+    ) {
+      const { data: savedSpot, error: spotError } = await supabase
+        .from('spots')
+        .select('id, lot_id, label')
+        .eq('id', record.spot_id)
+        .maybeSingle()
+
+      if (!spotError && savedSpot?.lot_id === metadata.lotId && savedSpot.label === metadata.spot) {
+        const { error: paidError } = await supabase
+          .from('bookings')
+          .update({ status: 'paid' })
+          .eq('id', record.id)
+          .eq('stripe_session_id', session.id)
+          .in('status', ['pending', 'paid'])
+
+        if (!paidError) {
+          const { error: spotUpdateError } = await supabase
+            .from('spots')
+            .update({ status: 'booked', updated_at: new Date().toISOString() })
+            .eq('id', savedSpot.id)
+          if (!spotUpdateError) bookingRecord = record
+        }
+      }
+    }
+  }
   const lot = metadata?.lotId && lotNames[metadata.lotId]?.[lang]
   const validHours = [1, 2, 3, 5, 8, 24].includes(hours)
   const validSpot = /^[A-C][1-8]$/.test(metadata?.spot ?? '')
