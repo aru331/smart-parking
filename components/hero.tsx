@@ -4,12 +4,22 @@ import Image from 'next/image'
 import { MapPin, Clock, ShieldCheck } from 'lucide-react'
 import { useLang } from '@/lib/i18n'
 
-export function Hero({ totalFreeSpots, stationFreeSpots }: { totalFreeSpots: number; stationFreeSpots: number }) {
+export function Hero({
+  totalFreeSpots,
+  stationFreeSpots,
+  lotCount,
+  totalSpots,
+}: {
+  totalFreeSpots: number
+  stationFreeSpots: number
+  lotCount: number
+  totalSpots: number
+}) {
   const { t } = useLang()
   const h = t.hero
   const stats = [
-    { value: '25+', label: h.stats[0] },
-    { value: '1 800', label: h.stats[1] },
+    { value: String(lotCount), label: h.stats[0] },
+    { value: String(totalSpots), label: h.stats[1] },
     { value: `30 ${h.sec}`, label: h.stats[2] },
   ]
 

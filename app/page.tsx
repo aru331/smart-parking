@@ -7,6 +7,7 @@ import { Pricing } from '@/components/pricing'
 import { Faq, SiteFooter } from '@/components/faq-footer'
 import { LanguageProvider } from '@/lib/i18n'
 import { getParkingPageData } from '@/lib/parking-data'
+import { AutoRefresh } from '@/components/auto-refresh'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,9 +16,15 @@ export default async function Page() {
 
   return (
     <LanguageProvider>
+      <AutoRefresh seconds={5} />
       <SiteHeader />
       <main>
-        <Hero totalFreeSpots={parking.totalFreeSpots} stationFreeSpots={parking.stationFreeSpots} />
+        <Hero
+          totalFreeSpots={parking.totalFreeSpots}
+          stationFreeSpots={parking.stationFreeSpots}
+          lotCount={parking.lots.length}
+          totalSpots={parking.lots.reduce((sum, lot) => sum + lot.spots.length, 0)}
+        />
         <BookingSection lots={parking.lots} />
         <Advantages />
         <Comparison />

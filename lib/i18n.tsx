@@ -130,7 +130,7 @@ const kk = {
     title: 'Басқа сайттардан неміз артық?',
     items: [
       ['Үш тілде интерфейс', 'Сайт толығымен қазақ, орыс және ағылшын тілдерінде. Тілді бір батырмамен ауыстырасыз.'],
-      ['Нақты уақыттағы карта', 'Датчиктер арқылы әр орынның бос немесе бос емес екенін секунд сайын жаңартамыз.'],
+      ['Нақты уақыттағы карта', 'Әр орынның бос немесе бос емес күйі API арқылы жаңартылып тұрады (қазір сенсор симуляция режимінде, нақты ESP32 қосуға дайын).'],
       ['Stripe арқылы төлем', 'Карта төлемі Stripe-тың қорғалған бетінде өңделеді. Kaspi QR/Halyk ePay бөлек мерчант интеграциясын қажет етеді.'],
       ['Жасырын комиссия жоқ', 'Көрген бағаңызды төлейсіз. Сервистік алым мен қосымша төлемдер жоқ.'],
       ['Электромобильге зарядтау', 'Әр тұрақта ЭК зарядтау орындары бар. Оларды картадан бөлек сүзгімен табуға болады.'],
@@ -309,7 +309,7 @@ const ru: Dict = {
     title: 'Чем мы лучше других сайтов?',
     items: [
       ['Интерфейс на трёх языках', 'Сайт полностью на казахском, русском и английском. Язык переключается одной кнопкой.'],
-      ['Карта в реальном времени', 'Датчики обновляют статус каждого места каждую секунду.'],
+      ['Карта в реальном времени', 'Статус каждого места обновляется через API (сейчас датчик в режиме симуляции, готово к подключению ESP32).'],
       ['Оплата через Stripe', 'Платёж картой проходит на защищённой странице Stripe. Kaspi QR/Halyk ePay требуют отдельной регистрации мерчанта.'],
       ['Без скрытых комиссий', 'Платите ту цену, что видите. Никаких сервисных сборов.'],
       ['Зарядка электромобилей', 'На каждой парковке есть места с зарядкой — их легко найти фильтром.'],
@@ -486,7 +486,7 @@ const en: Dict = {
     title: 'Why we beat other sites',
     items: [
       ['Three-language interface', 'The whole site is in Kazakh, Russian and English. Switch language with one tap.'],
-      ['Real-time map', 'Sensors update the status of every space every second.'],
+      ['Real-time map', 'Each space status is updated via API (sensor is simulated for now; ready for ESP32 hardware).'],
       ['Stripe card checkout', 'Card payments are processed on Stripe’s secure page. Kaspi QR/Halyk ePay need separate merchant integrations.'],
       ['No hidden fees', 'You pay the price you see. No service charges or extras.'],
       ['EV charging', 'Every lot has charging spots, easy to find with a filter.'],
