@@ -89,6 +89,12 @@ export function SiteHeader() {
               </span>
             )}
           </a>
+          <a
+            href="/login"
+            className="hidden whitespace-nowrap rounded-lg border border-white/20 px-3 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-white/10 sm:inline-flex"
+          >
+            Кіру
+          </a>
           <LanguageSwitcher />
           <a
             href={bookingHref}
@@ -126,6 +132,9 @@ export function SiteHeader() {
             className="block py-3 text-primary-foreground/85"
           >
             {t.nav.notifications}
+          </a>
+          <a href="/login" onClick={() => setOpen(false)} className="block py-3 text-primary-foreground/85">
+            Кіру / тіркелу
           </a>
           <a
             href={bookingHref}
